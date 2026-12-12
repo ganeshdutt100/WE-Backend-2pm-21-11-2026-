@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 500px;
+        margin: 50px auto;
+        padding: 20px;
+      }
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+      .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      input {
+        flex: 1;
+        padding: 10px;
+        font-size: 16px;
+      }
+      button {
+        padding: 10px 15px;
+        font-size: 16px;
+        cursor: pointer;
+        background: #007bff;
+        color: white;
+        border: none;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+      }
+      .delete-btn {
+        background: #dc3545;
+        padding: 5px 10px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Meri Todo List</h1>
+
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Naya kaam likhein..." />
+      <button onclick="addTodo()">Add</button>
+    </div>
+
+    <ul id="todoList"></ul>
+
+    <script>
+      const todoList = document.getElementById("todoList");
+      const taskInput = document.getElementById("taskInput");
+
+      async function fetchTodos() {
+        const response = await fetch("api/todos");
+        const todos = await response.json();
+
+        todoList.innerHTML = "";
+
+        todos.forEach((x) => {
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <span> ${x.task}</span>
+            `;
+          todoList.appendChild(li);
+        });
+      }
+
+      async function addTodo() {
+        const task = taskInput.value.trim();
+        if (!task) return;
+
+        await fetch("/api/todos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ task }),
+        });
+        taskInput.value = "";
+        fetchTodos();
+      }
+    </script>
+  </body>
+</html>
